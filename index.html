@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AdaptivED — An Adaptive Learning Dashboard</title>
+<!--
+  AdaptivED: An AI-based adaptive user interface demo.
+  Author: Sudheer Godugu — MSAI-631-M92, University of the Cumberlands
+  Description: A single-page adaptive dashboard that observes user
+  interaction at runtime and adapts its layout, complexity, and guidance.
+  Adaptation techniques:
+    1. Usage-frequency ranking  -> reorders tool cards (a recommender-style score)
+    2. Naive Bayes intent classifier -> predicts the user's current goal from recent actions
+    3. Expertise inference       -> shifts novice <-> expert density from behavior signals
+    4. Contextual theming        -> adjusts to time of day + activity
+  All logic runs on-device (no server, no external calls). See app.js and classifier.js.
+-->
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-mode="novice" data-theme="day">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">AdaptivED</span>
+    </div>
+    <div class="status" aria-live="polite">
+      <span class="status-chip" id="modeChip">Mode: Novice</span>
+      <span class="status-chip" id="intentChip">Goal: —</span>
+      <span class="status-chip" id="themeChip">Context: Day</span>
+    </div>
+    <button id="resetBtn" class="ghost-btn" type="button">Reset learning</button>
+  </header>
+
+  <main id="main" class="layout">
+    <section class="panel tools" aria-labelledby="toolsHeading">
+      <div class="panel-head">
+        <h1 id="toolsHeading">Your workspace</h1>
+        <p class="panel-sub" id="guidance">Start anywhere. The dashboard learns what you use and moves it up.</p>
+      </div>
+      <ul class="card-grid" id="cardGrid"><!-- cards injected by app.js --></ul>
+    </section>
+
+    <aside class="panel side" aria-labelledby="insightHeading">
+      <h2 id="insightHeading">What the interface is doing</h2>
+
+      <div class="insight">
+        <div class="insight-label">Predicted goal</div>
+        <div class="insight-value" id="predGoal">Gathering signal…</div>
+        <div class="insight-bar"><span id="predConf" style="width:0%"></span></div>
+        <div class="insight-note" id="predNote">A small on-device classifier updates this as you click.</div>
+      </div>
+
+      <div class="insight">
+        <div class="insight-label">Expertise estimate</div>
+        <div class="insight-value" id="expValue">Novice</div>
+        <div class="insight-note">Rises as you work quickly and use advanced tools; the layout gets denser and hides hints.</div>
+      </div>
+
+      <div class="insight">
+        <div class="insight-label">Top tools for you</div>
+        <ol class="rank-list" id="rankList"><li>Not enough data yet.</li></ol>
+      </div>
+
+      <details class="how">
+        <summary>How this works</summary>
+        <p>Every click is a signal. A usage score reranks your cards, a Naive Bayes classifier predicts your goal from recent actions, and an expertise heuristic shifts the density of the whole screen. Nothing leaves your browser.</p>
+      </details>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="classifier.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
